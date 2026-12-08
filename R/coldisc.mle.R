@@ -23,6 +23,8 @@ coldisc.mle <- function(x, distr = "poisson", N = NULL, type = 1, tol = 1e-7) {
     res <- .colgammapois.mle(x, tol = tol)
   } else if ( distr == 'skellam' ) {
     res <- .colskellam.mle(x)
+  } else if ( distr == 'skellam.nr' ) {
+    res <- .colskellam.mle.nr(x)
   } else if ( distr == 'gp' ) {
     res <- .colgp.mle(x)
   } else if ( distr == 'cc' ) {
@@ -123,9 +125,18 @@ coldisc.mle <- function(x, distr = "poisson", N = NULL, type = 1, tol = 1e-7) {
 #----colskellam.mle---
 .colskellam.mle <- function(x) {
   n <- dim(x)[2]
-  res <- matrix(nrow = n, ncol = 4)
+  res <- matrix(nrow = n, ncol = 3)
   for ( i in 1:n )  res[i, ] <- unlist( .skellam.mle(x[, i]) )
   colnames(res) <- c('mu1', 'mu2', 'loglik')
+  res
+}
+
+#----colskellam.mle---
+.colskellam.mle.nr <- function(x) {
+  n <- dim(x)[2]
+  res <- matrix(nrow = n, ncol = 4)
+  for ( i in 1:n )  res[i, ] <- unlist( .skellam.mle.nr(x[, i]) )
+  colnames(res) <- c('logik', 'iters', 'mu1', 'mu2')
   res
 }
 

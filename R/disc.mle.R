@@ -23,6 +23,8 @@ disc.mle <- function(x, distr = "poisson", N = NULL, type = 1, tol = 1e-07) {
     res <- Rfast2::gammapois.mle(x, tol = tol)
   } else if ( distr == "skellam" ) {
     res <- .skellam.mle(x)
+  } else if ( distr == "skellam.nr" ) {
+    res <- .skellam.mle.nr(x)
   } else if ( distr == "gp" ) {
     res <- gp::gp.mle(x)
   } else if( distr == "cc" ) {
@@ -65,10 +67,60 @@ disc.mle <- function(x, distr = "poisson", N = NULL, type = 1, tol = 1e-07) {
     n * 2 * theta + sx - sx2 * log(1 + mx / theta) -
     sum( log( besselI(a, x, expon.scaled = TRUE) ) ) - n * a
   }
-
-  mod <- optim(theta, skel, control = list(maxit = 5000) )
+  suppressWarnings( mod <- optim(theta, skel, control = list(maxit = 5000) ) )
   param <- c( mod$par + mx, mod$par )
   names(param) <- c("mu 1", "mu 2")
   list(param = param, loglik = -mod$value)
 
 }
+
+
+.skellam.mle.nr <- function(x, tol = 1e-07) {
+
+  n <- length(x)
+  sx <- sum(x)
+  sx2 <- sx / 2
+  mx <- sx / n
+  n2 <-  - 2 * n
+  theta <- var(x)/2  - mx/2
+
+  ym1 <- x - 1   ;   ym2 <- x - 2
+  yp1 <- x + 1   ;   yp2 <- x + 2
+
+  a <- 2 * sqrt(theta^2 + theta * mx)
+  iay <- besselI(a, x, expon.scaled = TRUE)
+  dera <- (4 * theta + 2* mx)/a
+  dera2 <- (4 - dera^2 )/a
+  lik1 <-  - n * 2 * theta - sx + sx2 * log1p(mx / theta) + sum( log(iay) ) + n * a
+  ep <- ( besselI(a, ym1, expon.scaled = TRUE) + besselI(a, yp1, expon.scaled = TRUE) ) / iay
+  der <- n2 - sx * 2 * mx / a^2 + 0.5 * sum(ep) * dera
+  der2 <- sx2 * mx * ( 2 * theta + mx ) / ( theta^2 + theta * mx )^2 +
+    0.25 * sum( ( besselI(a, ym2, expon.scaled = TRUE) + 2 * iay +  besselI(a, yp2, expon.scaled = TRUE) ) / iay ) * dera^2 -
+    0.25 * sum( ep^2 ) * dera^2 + 0.5 * sum(ep) * dera2
+  theta <- theta - der/der2
+  lik2 <-  - n * 2 * theta - sx + sx2 * log1p(mx / theta) + sum( log(iay) ) + n * a
+
+  i <- 2
+  while ( abs(lik2 - lik1) > tol ) {
+    i <- i + 1
+    lik1 <- lik2
+    a <- 2 * sqrt(theta^2 + theta * mx)
+    iay <- besselI(a, x, expon.scaled = TRUE)
+    dera <- (4 * theta + 2* mx)/a
+    dera2 <- (4 - dera^2 )/a
+    ep <- ( besselI(a, ym1, expon.scaled = TRUE) + besselI(a, yp1, expon.scaled = TRUE) ) / iay
+    der <- n2 - sx * 2 * mx / a^2 + 0.5 * sum(ep) * dera
+    der2 <- sx2 * mx * ( 2 * theta + mx ) / ( theta^2 + theta * mx )^2 +
+      0.25 * sum( ( besselI(a, ym2, expon.scaled = TRUE) + 2 * iay +  besselI(a, yp2, expon.scaled = TRUE) ) / iay ) * dera^2 -
+      0.25 * sum( ep^2 ) * dera^2 + 0.5 * sum(ep) * dera2
+    theta <- theta - der/der2
+    lik2 <-  - n * 2 * theta - sx + sx2 * log1p(mx / theta) + sum( log(iay) ) + n * a
+  }
+
+  param <- c(theta + mx, theta)
+  names(param) <- c("mu 1", "mu 2")
+  list(loglik = lik2, iters = i, param = param)
+}
+
+
+

@@ -11,8 +11,8 @@ The package offers functions for the maximum likelihood estimation of various un
 \tabular{lll}{
 Package: \tab MLE\cr
 Type: \tab Package\cr
-Version: \tab 2.0\cr
-Date: \tab 2026-11-03\cr
+Version: \tab 2.1\cr
+Date: \tab 2026-12-08\cr
 License: \tab GPL-2\cr
 }
 }
