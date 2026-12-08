@@ -48,7 +48,7 @@ importFrom("Rfast2", censweibull.mle, censpois.mle, colcensweibull.mle,
 
 importFrom("TPXG", tppxg.mle, tpxg.mle)
 
-importFrom("stats", optim, optimise)
+importFrom("stats", optim, optimise, var)
 
 exportPattern("^[[:alpha:]]+")
 exportPattern("^[^\\.]")
