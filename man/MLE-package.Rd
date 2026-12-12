@@ -12,7 +12,7 @@ The package offers functions for the maximum likelihood estimation of various un
 Package: \tab MLE\cr
 Type: \tab Package\cr
 Version: \tab 2.1\cr
-Date: \tab 2026-12-08\cr
+Date: \tab 2026-12-12\cr
 License: \tab GPL-2\cr
 }
 }
